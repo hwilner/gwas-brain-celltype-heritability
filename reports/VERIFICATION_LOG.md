@@ -4,6 +4,43 @@ Independent verification records for the committed Paper 1 results package.
 Each entry records only what was actually executed and measured; nothing is
 simulated or estimated. Newest entry first.
 
+## 2026-11-30 — scheduled re-verification at the unchanged head
+
+**Scope.** Independent re-verification of the committed results package on a
+fresh codeload tarball at head `f1e62cc5` (unchanged since the 2026-11-25
+figure-package run). This covers the committed-input legs of #7 and #8. It is
+still **not** the full clean-room re-run required by #8: the external ABC
+Atlas and FinnGen R11 inputs remain unstaged in this environment, and the PD
+cluster-level table remains the known gap tracked by #10.
+
+**Environment.** Python 3.12.12, matplotlib 3.10.3, pandas 2.3.2,
+numpy 2.2.5, scipy 1.16.2, pytest 9.2.0 — identical to the 2026-11-25
+verification environment.
+
+**Checks performed and measured outcomes.**
+
+1. Full test suite: `PYTHONPATH=src python -m pytest -q` — **29 passed**
+   (3.93 s), matching the 2026-11-25 record; the committed-table/metadata/
+   figure-caption integrity tests of `tests/test_results_integrity.py` all
+   pass at the unchanged head.
+2. Syntax check: `python -m compileall -q src tests scripts` — passed.
+3. Real-data figure build:
+   `python -m celltype_heritability.figures --reports-dir reports --out-dir <tmp>`
+   run twice into independent directories. **28 files written per run**
+   (14 unique figures x PNG + SVG); all 28 outputs **byte-identical across
+   the two runs** (SHA-256 compared, 0 mismatches). The PD x cluster cell
+   was skipped with the designed warning (#10), as recorded previously.
+4. Committed manuscript SVGs regenerate **byte-identically** from the
+   committed tables in this environment, and the digests match the
+   2026-11-25 record exactly: `figure1_atlas_overview.svg`
+   `324f81fe397247e0…`, `figure2_resolution_gain.svg` `d8dc8742a3e28a71…`,
+   `figure3_AD_FinnGen_R11_cluster_forest.svg` `0c67cab017137431…`.
+
+No new scientific results were computed; no numbers were estimated or
+simulated. Open-issue status is unchanged: #7 awaits scientific-owner
+sign-off on the committed panels, #8's full re-run and #10 remain gated on
+the external data staging, #2 closes via its children.
+
 ## 2026-11-25 — publication SVG figure package and committed-table integrity
 
 **Scope.** Automation-reachable follow-up to #7 and the committed-input leg
