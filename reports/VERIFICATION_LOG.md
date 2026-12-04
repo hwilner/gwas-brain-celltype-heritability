@@ -4,6 +4,45 @@ Independent verification records for the committed Paper 1 results package.
 Each entry records only what was actually executed and measured; nothing is
 simulated or estimated. Newest entry first.
 
+## 2026-12-04 — reusable gate for committed-input figure reproducibility
+
+**Scope.** Automation-reachable follow-up to #7 and the committed-input leg
+of #8: package the previously manual figure-package verification as
+`scripts/verify_figure_package.sh` and extend the integrity tests so the
+manuscript outline, the four required paper sections, and the committed SVG
+inventory cannot drift apart. This is still **not** the full clean-room
+re-run required by #8: the external ABC Atlas and FinnGen R11 inputs remain
+unstaged in this environment, and the PD cluster-level table remains the
+known gap tracked by #10.
+
+**Environment.** Python 3.12.12, matplotlib 3.10.3, pandas 2.3.2,
+numpy 2.2.5, scipy 1.16.2, pytest 9.2.0; package imported from the local
+`src/` tree on the working tree based on main `50b8e461`.
+
+**Checks performed and measured outcomes.**
+
+1. Full test suite: `PYTHONPATH=src python -m pytest -q` — **31 passed**
+   (the two new guards cover the manuscript-outline figure inventory and the
+   presence/linkage of `INTRODUCTION`, `EXTENDED_INTRODUCTION`, `METHODS`,
+   and `RESULTS`).
+2. Syntax checks: `python -m compileall -q src tests scripts` and `bash -n
+   scripts/*.sh` — passed.
+3. Figure gate: `PYTHONPATH=src bash scripts/verify_figure_package.sh <tmp>`
+   ran the real-data figure build twice into independent directories. **28
+   files written per run** (14 unique figures x PNG + SVG); all 28 outputs
+   **byte-identical across the two runs** (0 diffs). The PD x cluster cell
+   was skipped with the designed warning (#10).
+4. All three committed manuscript SVGs regenerated **byte-identically** from
+   the committed tables in this environment.
+   `scripts/verify_figure_package.sh <tmp>` now performs the same two-build
+   comparison and committed-SVG `cmp` check locally; wiring it into CI is
+   deferred because the automation credential cannot update workflow files.
+
+No new scientific results were computed; no numbers were estimated or
+simulated. Open-issue status is unchanged: #7 awaits scientific-owner
+sign-off on the committed panels, #8's full re-run and #10 remain gated on
+external data staging, and #2 closes via its children.
+
 ## 2026-11-30 — scheduled re-verification at the unchanged head
 
 **Scope.** Independent re-verification of the committed results package on a

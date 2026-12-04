@@ -27,6 +27,18 @@ def _table_path(trait: str, level: str) -> Path:
     return REPORTS / f"magma_enrichment_{trait}_{level}.csv"
 
 
+def _publication_svg_names() -> list[str]:
+    """Expected manuscript SVG inventory for the currently committed tables."""
+    expected = [
+        "figure1_atlas_overview.svg",
+        "figure2_resolution_gain.svg",
+        "figure3_AD_FinnGen_R11_cluster_forest.svg",
+    ]
+    if _table_path("PD_FinnGen_R11", "cluster").is_file():
+        expected.append("figure4_PD_FinnGen_R11_cluster_forest.svg")
+    return expected
+
+
 def _assert_table_matches_metadata(trait: str, level: str) -> None:
     """Check one committed table against its pinned RUN_METADATA entry."""
     path = _table_path(trait, level)
@@ -101,17 +113,43 @@ def test_resolution_gain_matches_committed_tables_and_metadata():
 def test_committed_publication_svgs_exist_and_are_captioned():
     """The text-format publication figures stay committed and discoverable."""
     results_text = (ROOT / "docs" / "RESULTS.md").read_text()
-    expected = [
-        "figure1_atlas_overview.svg",
-        "figure2_resolution_gain.svg",
-        "figure3_AD_FinnGen_R11_cluster_forest.svg",
-    ]
-    pd_cluster = _table_path("PD_FinnGen_R11", "cluster")
-    if pd_cluster.is_file():
-        expected.append("figure4_PD_FinnGen_R11_cluster_forest.svg")
-    for name in expected:
+    for name in _publication_svg_names():
         path = ROOT / "figures" / name
         assert path.is_file(), f"committed publication figure missing: {name}"
         text = path.read_text()
         assert "<svg" in text[:500]
         assert f"figures/{name}" in results_text
+
+
+def test_manuscript_outline_tracks_publication_figure_inventory():
+    """The manuscript skeleton cannot drift from the committed figures."""
+    outline_text = (ROOT / "docs" / "MANUSCRIPT_OUTLINE.md").read_text()
+    for name in _publication_svg_names():
+        assert f"figures/{name}" in outline_text
+
+    pd_cluster = _table_path("PD_FinnGen_R11", "cluster")
+    if pd_cluster.is_file():
+        assert "Figure 4" in outline_text
+        assert "issue #10" not in outline_text
+    else:
+        # The absence of Figure 4 is acceptable only while it is explicitly
+        # labelled pending and tied to the tracked reproducibility gap.
+        assert "Figure 4" in outline_text
+        assert "pending" in outline_text.lower()
+        assert "issue #10" in outline_text
+
+
+def test_required_manuscript_documentation_sections_are_present():
+    """The four paper-readiness documentation sections remain committed."""
+    required_docs = (
+        "INTRODUCTION.md",
+        "EXTENDED_INTRODUCTION.md",
+        "METHODS.md",
+        "RESULTS.md",
+    )
+    readme_text = (ROOT / "README.md").read_text()
+    for name in required_docs:
+        path = ROOT / "docs" / name
+        assert path.is_file(), f"required manuscript section missing: {path}"
+        assert path.stat().st_size > 1_000, f"{name} looks like a placeholder"
+        assert f"docs/{name}" in readme_text
