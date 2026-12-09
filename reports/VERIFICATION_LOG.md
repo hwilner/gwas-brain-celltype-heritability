@@ -4,6 +4,42 @@ Independent verification records for the committed Paper 1 results package.
 Each entry records only what was actually executed and measured; nothing is
 simulated or estimated. Newest entry first.
 
+## 2026-12-09 — independent re-verification at head `b98c5a1`
+
+**Scope.** Independent re-verification of the committed results package on a
+fresh clone at head `b98c5a1cd7fd93764d21c06ef87daf15c1715f1b` (the
+2026-12-04 figure-gate commit). This covers the committed-input legs of #7
+and #8. It is still **not** the full clean-room re-run required by #8: the
+external ABC Atlas and FinnGen R11 inputs remain unstaged in this
+environment, and the PD cluster-level table remains the known gap tracked
+by #10.
+
+**Environment.** Python 3.12.12, matplotlib 3.10.3, pandas 2.3.2,
+numpy 2.2.5, scipy 1.16.2 — identical to the 2026-11-25/2026-12-04
+verification environments; pytest 9.2.0 installed fresh in this sandbox.
+
+**Checks performed and measured outcomes.**
+
+1. Full test suite: `PYTHONPATH=src python3 -m pytest -q` — **31 passed**
+   (5.50 s), matching the 2026-12-04 record at the same head.
+2. Syntax checks: `python3 -m compileall -q src tests scripts` and `bash -n
+   scripts/*.sh` — passed.
+3. Figure gate: `PYTHONPATH=src bash scripts/verify_figure_package.sh
+   /tmp/figcheck` — **28 files written per run** (14 unique figures ×
+   PNG + SVG); both builds **byte-identical** (`diff -r`, 0 diffs); the
+   PD × cluster cell skipped with the designed warning (#10).
+4. All three committed manuscript SVGs regenerated **byte-identically**
+   (`cmp` against the first build); SHA-256 (first 16 hex) of the committed
+   files: `figure1_atlas_overview.svg` `324f81fe397247e0…`,
+   `figure2_resolution_gain.svg` `d8dc8742a3e28a71…`,
+   `figure3_AD_FinnGen_R11_cluster_forest.svg` `0c67cab017137431…` —
+   unchanged from the 2026-11-25 digests.
+
+No new scientific results were computed; no numbers were estimated or
+simulated. Open-issue status is unchanged: #7 awaits scientific-owner
+sign-off on the committed panels, #8's full re-run and #10 remain gated on
+external data staging, and #2 closes via its children.
+
 ## 2026-12-04 — reusable gate for committed-input figure reproducibility
 
 **Scope.** Automation-reachable follow-up to #7 and the committed-input leg

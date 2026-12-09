@@ -1,18 +1,18 @@
 # Results
 
-**Generated 2026-11-02 by executing this repository's own test suite against the
-current `main`.**
+**Generated 2026-12-09 by executing this repository's own test suite against
+`main` at `b98c5a1`.**
 
 ## Verification run
 
 | Metric | Value |
 |---|---|
-| Tests passed | **19** |
+| Tests passed | **31** |
 | Tests failed | 0 |
 | Errors | 0 |
 | Skipped | 0 |
-| Wall clock | 5.9 s |
-| Environment | Python 3.11, CPU-only, no GPU |
+| Wall clock | 5.50 s |
+| Environment | Python 3.12.12, CPU-only, no GPU |
 
 Reproduce with:
 
@@ -22,7 +22,9 @@ PYTHONPATH=$PWD:$PWD/src pytest -q
 
 ## What this establishes
 
-- The code imports cleanly and **19 tests pass with 0 failures**.
+- The code imports cleanly and **31 tests pass with 0 failures** (up from 19
+  at the 2026-11-02 run; the growth is the results-integrity and figure-gate
+  guards added since).
 - That is real evidence, and it is the kind of evidence this project previously
   lacked.
 
