@@ -67,7 +67,17 @@ def map_snps_to_genes(
 
 
 def gene_test_statistics(z: np.ndarray, snp_map: dict[str, list[int]]) -> pd.Series:
-    """Mean SNP chi-square per gene (MAGMA's SNP-wise mean model, no LD)."""
+    """Mean SNP chi-square per gene (MAGMA's SNP-wise mean model, no LD).
+
+    Args:
+        z: (n_snps,) array of GWAS z-scores.
+        snp_map: Mapping of gene name -> SNP row indices, as returned by
+            :func:`map_snps_to_genes`.
+
+    Returns:
+        Series of per-gene mean chi-square statistics indexed by gene
+        symbol; genes mapped to zero SNPs are omitted.
+    """
     z = np.asarray(z, dtype=float)
     z2 = z**2
     return pd.Series(
@@ -77,6 +87,16 @@ def gene_test_statistics(z: np.ndarray, snp_map: dict[str, list[int]]) -> pd.Ser
 
 @dataclass
 class MagmaEnrichmentResult:
+    """Enrichment estimate for one cell-type program.
+
+    Attributes:
+        coefficient: Program-membership coefficient (beta) from the OLS fit.
+        standard_error: Standard error of the coefficient.
+        z_score: Coefficient divided by its standard error.
+        p_value: Two-sided normal p-value of the z-score.
+        n_genes: Number of genes in the regression.
+    """
+
     coefficient: float
     standard_error: float
     z_score: float
@@ -176,6 +196,13 @@ def bh_fdr(p_values: pd.Series) -> pd.Series:
     ``NaN``. This matters because ``NaN`` sorts last in numpy: a naive step
     would propagate it through the reverse cumulative minimum and blank out
     the q-values of every testable program.
+
+    Args:
+        p_values: Series of raw p-values, indexed by program name.
+
+    Returns:
+        Series of BH-adjusted q-values aligned with ``p_values``;
+        non-finite entries remain ``NaN``.
     """
     p = p_values.to_numpy(dtype=float)
     testable = np.isfinite(p)
