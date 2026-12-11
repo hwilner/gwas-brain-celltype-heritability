@@ -54,7 +54,7 @@ Papers 2–4 depend on this paper's frozen inputs and program tables; a change t
 
 ### 4. Results
 
-Every table below already exists in captioned form in `docs/RESULTS.md`; Figures 1–3 are committed as reviewable SVGs and regenerate deterministically with the scripts tracked in issue #7. Figure 4 remains blocked by the uncommitted PD cluster table (issue #10).
+Every table below already exists in captioned form in `docs/RESULTS.md`; Figures 1–4 are committed as reviewable SVGs and regenerate deterministically with the scripts tracked in issue #7.
 
 | # | Content | Source |
 |---|---|---|
@@ -67,7 +67,7 @@ Every table below already exists in captioned form in `docs/RESULTS.md`; Figures
 | Fig. 1 | Enrichment atlas overview across trait × level (hit count + minimum p heatmap) | `figures/figure1_atlas_overview.svg` |
 | Fig. 2 | Resolution-gain paired plot (supercluster vs cluster, per trait) | `figures/figure2_resolution_gain.svg` |
 | Fig. 3 | AD cluster-level forest plot with 95% intervals | `figures/figure3_AD_FinnGen_R11_cluster_forest.svg` |
-| Fig. 4 | PD cluster-level forest plot — **blocked until the PD cluster table is committed (issue #10)** | `figures/figure4_PD_FinnGen_R11_cluster_forest.svg` (pending) |
+| Figure 4 | PD cluster-level forest plot with 95% intervals — committed 2026-12-11 | `figures/figure4_PD_FinnGen_R11_cluster_forest.svg` |
 
 ### 5. Discussion
 - Methodological claim: fine taxonomy resolution is a requirement, not a refinement (PD signal exists *only* at cluster level).
@@ -86,8 +86,8 @@ Every table below already exists in captioned form in `docs/RESULTS.md`; Figures
 ## Pre-submission checklist (tracked as issues)
 
 - [x] This outline committed (`docs/MANUSCRIPT_OUTLINE.md`) — issue #6
-- [ ] Figure scripts producing Fig. 1–4 deterministically — Figures 1–3 committed as SVGs; Figure 4 awaits the PD cluster table (#10) — issue #7
-- [ ] PD cluster-level full table committed (removes the known gap in `docs/RESULTS.md` Table 4) — issue #10
+- [x] Figure scripts producing Fig. 1–4 deterministically — Figures 1–4 committed as SVGs — issue #7 (awaiting scientific-owner sign-off on the committed panels)
+- [x] PD cluster-level full table committed (`reports/magma_enrichment_PD_FinnGen_R11_cluster.csv`; the known gap in `docs/RESULTS.md` Table 4 is closed)
 - [ ] Clean-room reproducibility re-run log — issue #8
 - [ ] Official S-LDSC run with external LD reference — scripted; scheduled
 - [ ] Scientific owner review before any submission step

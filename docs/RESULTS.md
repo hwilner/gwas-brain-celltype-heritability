@@ -76,19 +76,21 @@ supercluster hit, Microglia, is nominally significant only. At cluster
 level 11 of 436 programs pass FDR < 0.05 (top: `CA4_197`, minimum
 p = 5.3e-13). Source: `reports/magma_enrichment_PD_FinnGen_R11_class.csv`,
 `reports/magma_enrichment_PD_FinnGen_R11_supercluster.csv`,
+`reports/magma_enrichment_PD_FinnGen_R11_cluster.csv`,
 `reports/RUN_METADATA.json`, `reports/resolution_gain.csv`.
 
 | Level | Programs tested | FDR < 0.05 | Top program | Top-program statistic |
 |---|---|---|---|---|
 | class | 2 | 0 | Neuronal | β = −0.032, p = 0.50 |
 | supercluster | 30 | 0 | Microglia | β = 0.132, z = 2.92, p = 3.5e-03, q = 0.106 |
-| cluster | 436 | 11 | `CA4_197` | p = 5.3e-13 (minimum p) |
+| cluster | 436 | 11 | `CA4_197` | β = 0.505, z = 7.22, p = 5.3e-13, q = 2.3e-10 |
 
-> **Known gap:** the PD cluster-level full table
-> (`magma_enrichment_PD_FinnGen_R11_cluster.csv`) is not committed; the
-> counts above come from the pinned run metadata. Regenerating it requires
-> rebuilding the cluster-level programs from the md5-pinned Atlas tables
-> (see `reports/gene_programs/README.md`). Tracked as issue #10.
+The eleven FDR-significant PD cluster programs, all with positive β: five
+hippocampal CA4 pyramidal clusters (`CA4_197`, `CA4_196`, `CA4_194`,
+`CA4_192`, `CA4_195`), two dentate-gyrus clusters (`DG_201`, `DG_199`), two
+theca clusters (`Thex_451`, `Thex_450`), one microglial cluster (`Mgl_11`),
+and one medium-spiny-neuron cluster (`MSN_427`). Full per-program
+statistics: `reports/magma_enrichment_PD_FinnGen_R11_cluster.csv`.
 
 ## Resolution gain
 
@@ -121,11 +123,10 @@ concordance until the official S-LDSC run completes (issue #8).
 
 Every results figure is produced by a committed script,
 `src/celltype_heritability/figures.py` (issue #7), which reads only the
-versioned `reports/` tables. The manuscript SVG package (Figures 1–3, with
-Figure 4 pending #10) is committed under `figures/`; diagnostic panels and
-PNG copies regenerate locally and are gitignored because the automation
-transport cannot safely push binary files. To regenerate all outputs
-deterministically:
+versioned `reports/` tables. The manuscript SVG package (Figures 1–4) is
+committed under `figures/`; diagnostic panels and PNG copies regenerate
+locally and are gitignored because the automation transport cannot safely
+push binary files. To regenerate all outputs deterministically:
 
 ```bash
 python -m celltype_heritability.figures --reports-dir reports --out-dir figures
@@ -142,9 +143,7 @@ paths wired to these captions. Concept schematics
 **Figure 1. Enrichment atlas overview**
 (`figures/figure1_atlas_overview.svg`; source:
 `reports/resolution_gain.csv`). Hit count and minimum p-value per trait at
-supercluster and cluster resolution. The PD cluster cell is included from
-the committed resolution-gain table even though its full per-program table
-remains pending (issue #10).
+supercluster and cluster resolution.
 
 **Figure 2. Resolution gain of the fine (cluster) over the coarse
 (supercluster) taxonomy** (`figures/figure2_resolution_gain.svg`; source:
@@ -158,18 +157,19 @@ supercluster level vs 11 at cluster level).
 with 95% confidence intervals for the nine FDR-significant AD clusters; red
 points mark q < 0.05.
 
-**Figure 4. PD cluster-level enrichment forest plot** (pending; will be
-written to `figures/figure4_PD_FinnGen_R11_cluster_forest.svg` from
-`reports/magma_enrichment_PD_FinnGen_R11_cluster.csv`). This panel is
-blocked until the PD cluster-level full table is committed (issue #10).
+**Figure 4. PD cluster-level enrichment forest plot**
+(`figures/figure4_PD_FinnGen_R11_cluster_forest.svg`; source:
+`reports/magma_enrichment_PD_FinnGen_R11_cluster.csv`). Program coefficients
+with 95% confidence intervals for the eleven FDR-significant PD clusters
+(five CA4, two DG, two Thex, one microglial, one medium-spiny); red points
+mark q < 0.05.
 
 **Supplementary diagnostic panels.** Volcano plots regenerate as
 `figures/volcano_<TRAIT>_<LEVEL>.{png,svg}` and show coefficient vs -log10(p)
 with FDR hits highlighted and the top five labelled; top-program panels
 regenerate as `figures/top_programs_<TRAIT>_<LEVEL>.{png,svg}` and show the
 ten strongest programs by p-value with beta +/- SE bars. These panels cover
-every committed (trait x level) cell; the PD cluster-level panels are
-generated automatically once issue #10 lands.
+every committed (trait x level) cell, including PD x cluster.
 
 ## Verification record
 
