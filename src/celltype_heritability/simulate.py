@@ -15,12 +15,24 @@ import pandas as pd
 
 @dataclass
 class SyntheticDataset:
-    snps: pd.DataFrame  # chrom, pos
-    genotypes: np.ndarray  # n_ref x n_snps toy reference panel
-    annotations: pd.DataFrame  # n_snps x n_celltypes binary
-    z: np.ndarray  # GWAS z-scores with planted enrichment
-    genes: pd.DataFrame  # gene, chrom, start, end
-    gene_programs: dict[str, list[str]]  # cell type -> marker genes
+    """One synthetic GWAS dataset with the planted ground truth recorded.
+
+    Attributes:
+        snps: DataFrame with ``chrom`` and ``pos`` columns.
+        genotypes: (n_ref, n_snps) toy reference panel.
+        annotations: (n_snps, n_celltypes) binary annotation DataFrame.
+        z: GWAS z-scores carrying the planted enrichment.
+        genes: DataFrame with ``gene``, ``chrom``, ``start``, ``end``.
+        gene_programs: Mapping of cell type -> marker genes.
+        enriched_celltype: Name of the cell type carrying planted signal.
+    """
+
+    snps: pd.DataFrame
+    genotypes: np.ndarray
+    annotations: pd.DataFrame
+    z: np.ndarray
+    genes: pd.DataFrame
+    gene_programs: dict[str, list[str]]
     enriched_celltype: str
 
 
@@ -42,6 +54,23 @@ def simulate_gwas(
     annotated to ``enriched_celltype`` (default: type 0); the remainder is
     spread uniformly across all SNPs (baseline), so the enriched category
     shows elevated per-SNP heritability relative to the others.
+
+    Args:
+        n_snps: Number of toy SNPs (single chromosome, 1 kb spacing).
+        n_ref: Number of individuals in the toy reference panel.
+        n_celltypes: Number of cell types to annotate.
+        n_genes: Number of toy genes, evenly spaced across the SNPs.
+        markers_per_type: Marker genes owned by each cell type.
+        sample_size: GWAS sample size scaling the z-score variance.
+        h2_total: Total heritability distributed across the SNPs.
+        enriched_fraction: Fraction of ``h2_total`` planted in
+            ``enriched_celltype``.
+        enriched_celltype: Cell type carrying the planted enrichment;
+            defaults to the first type.
+        seed: Seed for the random number generator (deterministic runs).
+
+    Returns:
+        SyntheticDataset with the planted ground truth recorded.
     """
     rng = np.random.default_rng(seed)
     ct_names = [f"celltype_{i}" for i in range(n_celltypes)]
