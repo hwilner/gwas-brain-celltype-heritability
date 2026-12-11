@@ -32,7 +32,7 @@ Captioned paper-style tables for all committed runs are in [docs/RESULTS.md](doc
 | AD | 0 | 4 (OPC q = 3.1e-07; Vascular; Microglia; Astrocyte) | 9 (glia-dominated) | `Mgl_9`, p = 2.2e-21 |
 | PD | 0 | 0 (top: Microglia, q = 0.106) | 11 | `CA4_197`, p = 5.3e-13 |
 
-**Current status:** in-repo MAGMA-style runs on FinnGen R11 AD/PD are complete and committed (Tables above; robustness: top-100 vs top-200 marker Spearman ρ = 0.81/0.86). Reviewable SVG result figures are committed under `figures/` and regenerate deterministically from `reports/` (`python -m celltype_heritability.figures --reports-dir reports --out-dir figures`); `scripts/verify_figure_package.sh` rebuilds the full figure package twice from the committed tables and compares the committed manuscript SVGs byte-for-byte. The PD cluster panels appear automatically once #10 lands. Official S-LDSC and EBI-staged GWAS replications are scripted but not yet run — see open issues.
+**Current status:** in-repo MAGMA-style runs on FinnGen R11 AD/PD are complete and committed (Tables above; robustness: top-100 vs top-200 marker Spearman ρ = 0.81/0.86). Reviewable SVG result figures are committed under `figures/` and regenerate deterministically from `reports/` (`python -m celltype_heritability.figures --reports-dir reports --out-dir figures`); `scripts/verify_figure_package.sh` rebuilds the full figure package twice from the committed tables and compares the committed manuscript SVGs byte-for-byte. The PD cluster-level table is committed (`reports/magma_enrichment_PD_FinnGen_R11_cluster.csv`), and Figure 4 and the PD cluster panels landed with it (issue #10). Official S-LDSC and EBI-staged GWAS replications are scripted but not yet run — see open issues.
 
 ## Research plan
 
