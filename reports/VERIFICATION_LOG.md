@@ -4,6 +4,69 @@ Independent verification records for the committed Paper 1 results package.
 Each entry records only what was actually executed and measured; nothing is
 simulated or estimated. Newest entry first.
 
+## 2026-12-11 — external-input regeneration of the PD cluster-level table (#10)
+
+**Scope.** The known-gap closure tracked by #10: stage the pinned external
+inputs, rebuild the cluster-level programs, re-run
+`scripts/run_magma_enrichment.py` for both FinnGen R11 traits, and commit the
+previously missing `reports/magma_enrichment_PD_FinnGen_R11_cluster.csv`.
+This also exercises the external-input leg of #8, but it is **not** the full
+clean-room re-run #8 requires (its acceptance is the whole results package
+with a documented re-run log, and it stays open for scientific-owner
+review).
+
+**Environment.** Python 3.12.12, pandas 2.3.2, numpy 2.2.5, scipy 1.16.2,
+matplotlib 3.10.3, pytest 9.2.0; package from the working tree.
+**Endpoint deviation, recorded:** the BioMart constant in `sumstats.py`
+(`useast.ensembl.org`) was unreachable from this sandbox (connection
+failure); the repo's identical BioMart query XML was POSTed to
+`www.ensembl.org`, which 308-redirects to the current archive host
+(`jun2026.archive.ensembl.org`, Ensembl Genes 116). The parsed annotation
+is 18,551 protein-coding autosomal genes — exactly the pinned
+`n_genes` in `reports/RUN_METADATA.json`.
+
+**Checks performed and measured outcomes.**
+
+1. ABC Atlas tables (6 files) downloaded with the repo's own
+   `celltype_heritability.atlas download`; every md5 matches
+   `docs/DATA_SOURCES.md` exactly (e.g. query-markers
+   `286e1fcc3491b11a13ce7cb35a618733`).
+2. FinnGen R11 `G6_ALZHEIMER.gz` (814,586,225 B) and `G6_PARKINSON.gz`
+   (812,752,514 B): raw-file md5 `30a0a6701918fedfe84665cf33e46eb2` /
+   `da8da233c84966b069b8a9f2fd154363` — both match the pins in
+   `docs/DATA_SOURCES.md` / `reports/RUN_METADATA.json` exactly.
+3. Programs rebuilt: class/supercluster content **identical** to the
+   committed `reports/gene_programs/*.json` (the only byte difference is
+   key order in the `source_md5` block, from download order); 461 cluster
+   programs built, `CA4_197` present.
+4. Enrichment re-run (both traits, three levels, top-100): the five
+   previously committed tables regenerate with **last-ULP-only numeric
+   drift** (program order, shapes, FDR counts and top hits all unchanged;
+   largest relative drift: `standard_error` ≤ 2.8e-3 relative on ~0.29-scale
+   values, `z`/`p`/`q` at ≤ 6e-12 relative) — the documented BLAS/ULP
+   class of cross-environment difference, not a content change.
+   `concordance_topn_sensitivity.csv` and `resolution_gain.csv` regenerate
+   **byte-identical**; the fresh `RUN_METADATA.json` is structurally
+   identical to the committed one (all QC counts, md5s, per-level stats).
+5. The PD cluster table: **436 tested, 11 FDR < 0.05, top `CA4_197` at
+   p = 5.2997e-13** — matches the pinned run metadata (436/11/`CA4_197`,
+   documented p = 5.3e-13). The eleven hits, all positive β: five CA4
+   clusters, two DG, two Thex, `Mgl_11`, `MSN_427`.
+6. Figure package after committing the table: two independent builds
+   byte-identical; the three previously committed manuscript SVGs
+   regenerate byte-identically; the new
+   `figures/figure4_PD_FinnGen_R11_cluster_forest.svg` is the same build's
+   output. Full test suite re-run after the change set: **31 passed**
+   (including the integrity guards that now check the PD cluster table
+   against the pinned metadata).
+
+No numbers were simulated or estimated; every value above was measured in
+the run recorded. Open-issue status after this change set: #10's acceptance
+criteria are met (table committed, counts verified, gap note removed); #8
+remains open for the full clean-room re-run log and owner review; #7 awaits
+scientific-owner sign-off on the committed panels (Figure 4 included); #2
+closes via its children.
+
 ## 2026-12-09 — independent re-verification at head `b98c5a1`
 
 **Scope.** Independent re-verification of the committed results package on a
