@@ -47,6 +47,16 @@ def disease_relevance_scores(
     Combines the per-cell-type program scores with gene-level disease
     association statistics (e.g. MAGMA gene z-scores) into one relevance
     score per cell type. Deterministic given its inputs.
+
+    Args:
+        program_scores: DataFrame (cell types x programs) of mean z-scored
+            expression, as returned by :func:`score_programs`.
+        gene_disease_scores: Gene-level disease association statistics,
+            indexed by gene symbol.
+        program_genes: Mapping of program name -> member genes.
+
+    Returns:
+        Series of disease-relevance scores, one per cell type.
     """
     weights = {
         name: gene_disease_scores.reindex(
