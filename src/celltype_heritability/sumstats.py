@@ -100,7 +100,15 @@ _COLS = {
 
 
 def download_gene_annotation(dest: str | Path) -> pd.DataFrame:
-    """Fetch the Ensembl GRCh38 gene table via BioMart (POST) and save TSV."""
+    """Fetch the Ensembl GRCh38 gene table via BioMart (POST) and save TSV.
+
+    Args:
+        dest: Destination path for the raw BioMart TSV.
+
+    Returns:
+        The parsed gene annotation, as returned by
+        :func:`load_gene_annotation`.
+    """
     import urllib.parse
     import urllib.request
 
@@ -120,6 +128,13 @@ def load_gene_annotation(path: str | Path) -> pd.DataFrame:
     """Load the BioMart gene table -> DataFrame(gene, chrom, start, end).
 
     Protein-coding autosomal genes, longest span kept per gene symbol.
+
+    Args:
+        path: Path to a BioMart TSV saved by :func:`download_gene_annotation`.
+
+    Returns:
+        DataFrame of protein-coding autosomal genes sorted by
+        (``chrom``, ``start``), one row per gene symbol.
     """
     raw = pd.read_csv(path, sep="\t").rename(
         columns={
@@ -169,8 +184,24 @@ def stream_harmonize(
     se, p, z, n``. With ``minimal=True`` only ``chrom, pos, z`` are kept
     (downcast dtypes) for genome-wide files in memory-tight environments.
     QC (applied row-wise, deterministic): autosomes 1-22, valid p in (0, 1],
-    non-missing beta/se with se > 0, standard ACGT SNP alleles. Returns
-    (harmonized frame, QC counts).
+    non-missing beta/se with se > 0, standard ACGT SNP alleles.
+
+    Args:
+        path: Raw or harmonised GWAS TSV, optionally gzipped.
+        chunksize: Rows read per chunk (streaming).
+        max_rows: Stop after this many input rows (for smoke tests).
+        n_cases: Case count used for the ``n`` column when the file has no
+            per-row case/control counts.
+        n_controls: Control count used for the ``n`` column.
+        minimal: Keep only ``chrom, pos, z`` with downcast dtypes.
+
+    Returns:
+        Tuple of (harmonized DataFrame, QC count dict). Duplicate
+        (``chrom``, ``pos``) rows are dropped, keeping the first.
+
+    Raises:
+        ValueError: If the required columns cannot be resolved from the
+            file header.
     """
     counts = {"rows_in": 0, "autosomes": 0, "valid_stats": 0}
     out_chunks = []
@@ -266,6 +297,14 @@ def stream_harmonize(
 
 
 def md5_of(path: str | Path) -> str:
+    """Streaming MD5 checksum of a file, read in 1 MB chunks.
+
+    Args:
+        path: File to checksum.
+
+    Returns:
+        Lowercase hex digest of the file contents.
+    """
     h = hashlib.md5()
     with open(path, "rb") as fh:
         for chunk in iter(lambda: fh.read(CHUNK), b""):
@@ -274,6 +313,11 @@ def md5_of(path: str | Path) -> str:
 
 
 def main(argv: list[str] | None = None) -> None:
+    """CLI entry point: download a registered GWAS or harmonize a raw TSV.
+
+    Args:
+        argv: Command-line arguments; ``None`` reads from ``sys.argv``.
+    """
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = p.add_subparsers(dest="cmd", required=True)
     d = sub.add_parser("download", help="download a registered GWAS (streamed)")
