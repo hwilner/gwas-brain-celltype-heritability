@@ -69,6 +69,14 @@ CHUNK = 1 << 20
 
 
 def md5_of(path: str | Path) -> str:
+    """Streaming MD5 checksum of a file, read in 1 MB chunks.
+
+    Args:
+        path: File to checksum.
+
+    Returns:
+        Lowercase hex digest of the file contents.
+    """
     h = hashlib.md5()
     with open(path, "rb") as fh:
         for chunk in iter(lambda: fh.read(CHUNK), b""):
@@ -77,7 +85,15 @@ def md5_of(path: str | Path) -> str:
 
 
 def download_file(url: str, dest: str | Path) -> str:
-    """Stream ``url`` to ``dest`` in 1 MB chunks; return the file's md5."""
+    """Stream ``url`` to ``dest`` in 1 MB chunks; return the file's md5.
+
+    Args:
+        url: Source URL to download.
+        dest: Destination path; parent directories are created as needed.
+
+    Returns:
+        Lowercase hex MD5 digest of the downloaded file.
+    """
     import urllib.request
 
     dest = Path(dest)
@@ -96,7 +112,14 @@ def download_file(url: str, dest: str | Path) -> str:
 def download_atlas(data_dir: str | Path, full: bool = False) -> dict[str, str]:
     """Download the ABC Atlas tables (and optionally the full stats h5).
 
-    Returns a mapping of file name -> md5 checksum (the run manifest).
+    Args:
+        data_dir: Destination directory for the downloaded tables; created
+            if needed.
+        full: Also stream the ~8.7 GB MapMyCells precomputed statistics h5.
+
+    Returns:
+        Mapping of file name -> md5 checksum (the run manifest). The same
+        mapping is written to ``data_dir/manifest.json``.
     """
     files = dict(ATLAS_FILES)
     if full:
@@ -109,20 +132,41 @@ def download_atlas(data_dir: str | Path, full: bool = False) -> dict[str, str]:
 
 
 def load_taxonomy(data_dir: str | Path) -> pd.DataFrame:
-    """Load the WHB taxonomy terms with hierarchy level and parent label."""
+    """Load the WHB taxonomy terms with hierarchy level and parent label.
+
+    Args:
+        data_dir: Directory holding the downloaded ABC Atlas tables.
+
+    Returns:
+        DataFrame parsed from ``cluster_annotation_term.csv``.
+    """
     terms = pd.read_csv(Path(data_dir) / "cluster_annotation_term.csv")
     return terms
 
 
 def load_query_markers(data_dir: str | Path) -> dict[str, list[str]]:
-    """Load ranked MapMyCells query markers: term key -> Ensembl gene IDs."""
+    """Load ranked MapMyCells query markers: term key -> Ensembl gene IDs.
+
+    Args:
+        data_dir: Directory holding the downloaded ABC Atlas tables.
+
+    Returns:
+        Mapping of ``<term set>/<term label>`` -> ranked Ensembl gene IDs.
+    """
     with open(Path(data_dir) / "query_markers.n10.20240221800.json") as fh:
         raw = json.load(fh)
     return {k: v for k, v in raw.items() if "/" in k and isinstance(v, list)}
 
 
 def load_gene_table(data_dir: str | Path) -> pd.DataFrame:
-    """WHB-10Xv3 gene table (Ensembl ID -> symbol, biotype)."""
+    """WHB-10Xv3 gene table (Ensembl ID -> symbol, biotype).
+
+    Args:
+        data_dir: Directory holding the downloaded ABC Atlas tables.
+
+    Returns:
+        DataFrame parsed from ``gene.csv``.
+    """
     return pd.read_csv(Path(data_dir) / "gene.csv")
 
 
@@ -142,6 +186,17 @@ def build_marker_programs(
     taxonomy node, protein-coding only, rank order preserved. For
     ``level="class"`` (Neuronal/Non-neuronal) cluster markers are pooled and
     ranked by (frequency across member clusters, mean rank, symbol).
+
+    Args:
+        data_dir: Directory holding the downloaded ABC Atlas tables.
+        level: Hierarchy level: ``class``, ``supercluster`` or ``cluster``.
+        top_n: Number of top-ranked markers kept per taxonomy node.
+
+    Returns:
+        Mapping of program name -> ordered list of marker gene symbols.
+
+    Raises:
+        ValueError: If ``level`` is not a known hierarchy level.
     """
     if level not in ("class", "supercluster", "cluster"):
         raise ValueError(f"unknown level {level!r}")
@@ -217,7 +272,18 @@ def export_programs(
     level: str,
     top_n: int,
 ) -> Path:
-    """Write programs JSON + a manifest CSV (one row per program)."""
+    """Write programs JSON + a manifest CSV (one row per program).
+
+    Args:
+        programs: Mapping of program name -> marker gene symbols.
+        out_dir: Destination directory; created if needed.
+        source_md5: md5 checksums of the source tables (run manifest).
+        level: Hierarchy level tag used in the output file names.
+        top_n: Marker-count rule tag used in the output file names.
+
+    Returns:
+        Path of the written programs JSON.
+    """
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     payload = {
@@ -240,6 +306,11 @@ def export_programs(
 
 
 def main(argv: list[str] | None = None) -> None:
+    """CLI entry point: download atlas tables or build marker programs.
+
+    Args:
+        argv: Command-line arguments; ``None`` reads from ``sys.argv``.
+    """
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = p.add_subparsers(dest="cmd", required=True)
     d = sub.add_parser("download", help="download ABC Atlas tables")
