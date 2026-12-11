@@ -94,8 +94,13 @@ def run_sldsc_regression(
 def enrichment(result: SLDSCResult, prop_annotated: pd.Series) -> pd.Series:
     """Convert taus to per-SNP heritability enrichment: tau / p_k + 1.
 
-    ``prop_annotated`` gives the genome-wide fraction of SNPs annotated to
-    each category (index matching annotation names).
+    Args:
+        result: Fitted S-LDSC regression result.
+        prop_annotated: Genome-wide fraction of SNPs annotated to each
+            category (index matching annotation names).
+
+    Returns:
+        Per-annotation enrichment Series (1.0 means no enrichment).
     """
     tau = result.coefficients.drop("intercept")
     m_frac = prop_annotated.reindex(tau.index).to_numpy(dtype=float)
