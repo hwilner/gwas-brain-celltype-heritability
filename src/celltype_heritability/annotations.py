@@ -57,7 +57,18 @@ def table_to_bed(
 
 
 def add_flank(bed: pd.DataFrame, window: int) -> pd.DataFrame:
-    """Extend each interval by ``window`` bp on both sides (clipped at 0)."""
+    """Extend each interval by ``window`` bp on both sides (clipped at 0).
+
+    Args:
+        bed: BED-like DataFrame with ``start`` and ``end`` columns.
+        window: Flank added to both interval boundaries (bp).
+
+    Returns:
+        Copy of ``bed`` with flanked intervals; starts are clipped at 0.
+
+    Raises:
+        ValueError: If ``window`` is negative.
+    """
     if window < 0:
         raise ValueError("window must be non-negative")
     out = bed.copy()
@@ -69,7 +80,17 @@ def add_flank(bed: pd.DataFrame, window: int) -> pd.DataFrame:
 def binarize_annotation(bed: pd.DataFrame, snps: pd.DataFrame) -> np.ndarray:
     """Return a 0/1 vector: 1 if SNP overlaps any interval in ``bed``.
 
-    ``snps`` must have columns ``chrom`` and ``pos``.
+    Args:
+        bed: BED-like DataFrame with ``chrom``, ``start`` and ``end``
+            columns. A SNP overlaps an interval when ``start <= pos < end``.
+        snps: DataFrame with ``chrom`` and ``pos`` columns (SNP universe).
+
+    Returns:
+        Integer array of length ``len(snps)`` with 1 for overlapping SNPs
+        and 0 otherwise.
+
+    Raises:
+        ValueError: If ``snps`` lacks the ``chrom``/``pos`` columns.
     """
     if not {"chrom", "pos"} <= set(snps.columns):
         raise ValueError("snps must have 'chrom' and 'pos' columns")
